@@ -113,7 +113,7 @@
         }
     ) || [];
 
-    ImageManager.loadItemPics = function (filename) {
+    ImageManager.loadSkillPics = function (filename) {
         return this.loadBitmap(`img/${_picListFolder}/`, filename);
     };
 
@@ -185,7 +185,7 @@
 
             _picList.forEach(function (line) {
                 var loadPicEntry = {};
-                loadPicEntry.bitmap = ImageManager.loadItemPics(eval(line.expression));
+                loadPicEntry.bitmap = ImageManager.loadSkillPics(eval(line.expression));
                 loadPicEntry.x = Number(line.x) + rect.x;
                 loadPicEntry.y = Number(line.y) + rect.y;
 
