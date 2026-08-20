@@ -265,6 +265,13 @@
     const _windowBack = parameters['window background file'] || '';
 
 
+    const kz_Scene_Battle_createActorCommandWindow = Scene_Battle.prototype.createActorCommandWindow;
+    Scene_Battle.prototype.createActorCommandWindow = function () {
+        kz_Scene_Battle_createActorCommandWindow.call(this);
+        this._actorCommandWindow.x = _CwindowX;
+        this._actorCommandWindow.y = _CwindowY;
+    };
+
     const kz_Window_ActorCommand_prototype_initialize = Window_ActorCommand.prototype.initialize;
     Window_ActorCommand.prototype.initialize = function (rect) {
         this._commandSprites = [];
