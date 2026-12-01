@@ -25,7 +25,14 @@
  * @desc アイテム画像のフォルダ名。
  * @type string
  * @default pictures
- * 
+ *
+ * @param DisabledPicOpacity
+ * @desc 使用不可スキルの画像の不透明度(0～255)。デフォルトのグレーアウト(160)より小さいほど強く薄くなる。
+ * @type number
+ * @min 0
+ * @max 255
+ * @default 80
+ *
  * @param Text Items
  * @desc 各枠のテキストの詳細
  * @type struct<TextItem>[]
@@ -98,6 +105,7 @@
     const _itemColumns = Number(parameters['Item Columns'] || 0);
     const _OWBack = String(parameters['WindowBack']) || "";
     const _picListFolder = String(parameters['ItemPicFolder']) || "";
+    const _disabledPicOpacity = Number(parameters['DisabledPicOpacity'] ?? 80);
 
     const _textList = JSON.parse(parameters['Text Items']).map(
         function (e) {
@@ -163,6 +171,7 @@
         const item = this.itemAt(index);
         const rect = this.itemRect(index);
         if (item) {
+            this.changePaintOpacity(this.isEnabled(item));
             _textList.forEach(element => {
                 const value = eval(element.expression);
 
@@ -182,12 +191,15 @@
 
                 this.resetFontSettings();
             });
+            this.changePaintOpacity(true);
 
+            const enabled = this.isEnabled(item);
             _picList.forEach(function (line) {
                 var loadPicEntry = {};
                 loadPicEntry.bitmap = ImageManager.loadSkillPics(eval(line.expression));
                 loadPicEntry.x = Number(line.x) + rect.x;
                 loadPicEntry.y = Number(line.y) + rect.y;
+                loadPicEntry.enabled = enabled;
 
                 this._loadingPicList.push(loadPicEntry);
             }, this);
@@ -206,7 +218,9 @@
             .filter(e => e.bitmap && e.bitmap.isReady())
             .forEach(e => {
                 change = true;
+                this.contentsBack.paintOpacity = e.enabled ? 255 : _disabledPicOpacity;
                 this.contentsBack.blt(e.bitmap, 0, 0, e.bitmap.width, e.bitmap.height, e.x, e.y);
+                this.contentsBack.paintOpacity = 255;
             }, this);
 
         if (change) {
